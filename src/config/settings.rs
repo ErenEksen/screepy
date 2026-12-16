@@ -1,7 +1,7 @@
 use super::{
     Appearance, Config, DELAY_CHOICES, DELAY_SECONDS, Engine, Format, GIF_FPS, GIF_WIDTH,
-    Highlight, Invert, JPEG_QUALITY, OCR_DPI, OCR_OEM, OCR_PSM, RECORD_DIM, SCROLL_HEIGHT,
-    SCROLL_INTERVAL, VIDEO_FPS, VIDEO_QUALITY,
+    Highlight, Invert, OCR_DPI, OCR_OEM, OCR_PSM, RECORD_DIM, SCROLL_HEIGHT, SCROLL_INTERVAL,
+    SHOT_QUALITY, VIDEO_FPS, VIDEO_QUALITY,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -95,8 +95,8 @@ pub const SETTINGS: [Setting; 33] = [
     ),
     setting(
         "screenshot.quality",
-        int(JPEG_QUALITY),
-        "JPEG quality; higher looks better and makes bigger files.",
+        int(SHOT_QUALITY),
+        "Quality of JPEG and WebP files; below 100 WebP is lossy. Unset: JPEG 90, WebP lossless.",
         "cfg-screenshot-quality",
     ),
     setting(
@@ -373,7 +373,7 @@ mod tests {
             },
             screenshot: Screenshot {
                 format: Format::Webp,
-                quality: 90,
+                quality: Some(90),
             },
             video: Video {
                 enable: true,
@@ -503,10 +503,14 @@ mod tests {
             if lo > 0 {
                 assert_eq!(read(i64::from(lo) - 1), Some(i64::from(lo)), "{}", s.key);
             }
-            let default = lookup(&defaults(), s.key)
-                .and_then(toml::Value::as_integer)
-                .unwrap();
-            assert!((i64::from(lo)..=i64::from(hi)).contains(&default));
+            let default = lookup(&defaults(), s.key).and_then(toml::Value::as_integer);
+            assert_eq!(
+                default.is_none(),
+                s.key == "screenshot.quality",
+                "{}",
+                s.key
+            );
+            assert!(default.is_none_or(|d| (i64::from(lo)..=i64::from(hi)).contains(&d)));
         }
         assert_eq!(seen, 12);
     }

@@ -22,6 +22,7 @@ pub fn unset_example(key: &str) -> Option<&'static str> {
     match key {
         "ocr.tessdata" => Some("/usr/share/tessdata"),
         "ocr.models" => Some("~/.local/share/screepy/models"),
+        "screenshot.quality" => Some("90"),
         _ => None,
     }
 }
@@ -56,6 +57,10 @@ fn entry(out: &mut String, setting: &Setting, defaults: &toml::Table, folders: (
     }
     let value = match settings::lookup(defaults, setting.key) {
         Some(value) => value.to_string(),
+        None if matches!(setting.kind, Kind::Int { .. }) => {
+            let _ = writeln!(out, "# {EXAMPLE}");
+            unset_example(setting.key).unwrap_or_default().to_owned()
+        }
         None => {
             let text = match setting.key {
                 "folders.pictures" => {
@@ -230,7 +235,9 @@ mod tests {
             match settings::lookup(&defaults, setting.key) {
                 Some(default) => assert_eq!(&value[setting.name()], default, "{}", setting.key),
                 None => {
-                    assert!(value[setting.name()].is_str(), "{}", setting.key);
+                    let int = matches!(setting.kind, Kind::Int { .. });
+                    assert_eq!(value[setting.name()].is_str(), !int, "{}", setting.key);
+                    assert_eq!(value[setting.name()].is_integer(), int, "{}", setting.key);
                     let marked = body.contains(&format!("# {EXAMPLE}\n{}", found[0]));
                     assert_eq!(
                         marked,
@@ -282,6 +289,7 @@ mod tests {
             unset_example("ocr.tessdata")
         );
         assert!(config.ocr.models.is_some());
+        assert_eq!(config.screenshot.quality, Some(90));
         assert_eq!(config.ocr.options.len(), 1);
         for dark in [true, false] {
             let themed = Theme::resolve_with(&config, dark, None);
@@ -293,6 +301,7 @@ mod tests {
         config.ocr.tessdata = None;
         config.ocr.models = None;
         config.ocr.options.clear();
+        config.screenshot.quality = None;
         config.theme = Default::default();
         assert_eq!(config, Config::default());
     }

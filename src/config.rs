@@ -144,6 +144,13 @@ impl Format {
         }
     }
 
+    pub fn default_quality(self) -> u32 {
+        match self {
+            Self::Jpeg => 90,
+            Self::Png | Self::Webp => 100,
+        }
+    }
+
     pub fn from_ext(ext: &str) -> Option<Self> {
         match ext.to_ascii_lowercase().as_str() {
             "png" => Some(Self::Png),
@@ -154,19 +161,17 @@ impl Format {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Screenshot {
     pub format: Format,
-    pub quality: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub quality: Option<u32>,
 }
 
-impl Default for Screenshot {
-    fn default() -> Self {
-        Self {
-            format: Format::Png,
-            quality: 90,
-        }
+impl Screenshot {
+    pub fn quality_for(&self, format: Format) -> u32 {
+        self.quality.unwrap_or_else(|| format.default_quality())
     }
 }
 
@@ -322,7 +327,7 @@ pub const OCR_OEM: (u32, u32) = (0, 3);
 pub const OCR_DPI: (u32, u32) = (70, 2400);
 pub const DELAY_SECONDS: (u32, u32) = (0, 60);
 pub const DELAY_CHOICES: usize = 6;
-pub const JPEG_QUALITY: (u32, u32) = (1, 100);
+pub const SHOT_QUALITY: (u32, u32) = (1, 100);
 
 fn clamp(v: &mut u32, (lo, hi): (u32, u32)) {
     *v = (*v).clamp(lo, hi);
@@ -473,7 +478,9 @@ impl Config {
         clamp(&mut self.scroll.interval, SCROLL_INTERVAL);
         clamp(&mut self.scroll.max_height, SCROLL_HEIGHT);
         self.delay.choices = delay_choices(&self.delay.choices);
-        clamp(&mut self.screenshot.quality, JPEG_QUALITY);
+        if let Some(quality) = &mut self.screenshot.quality {
+            clamp(quality, SHOT_QUALITY);
+        }
         self.folders.pictures = folder("pictures", self.folders.pictures.take(), &mut notes);
         self.folders.videos = folder("videos", self.folders.videos.take(), &mut notes);
         self.folders.file_name = file_name(std::mem::take(&mut self.folders.file_name), &mut notes);
@@ -837,6 +844,32 @@ bar = "#F2151C25"
         assert!(Config::parse("appearance = \"sepia\"").is_err());
         assert!(Config::parse("[ocr]\nlanguages = \"eng\"").is_err());
         assert!(Config::parse("[theme.dark]\nbar = 3").is_err());
+    }
+
+    #[test]
+    fn screenshot_quality_is_unset_until_written() {
+        let d = Config::default();
+        assert_eq!(
+            (d.screenshot.format, d.screenshot.quality),
+            (Format::Png, None)
+        );
+        let c = Config::parse("[screenshot]\nformat = \"webp\"").unwrap();
+        assert_eq!(c.screenshot.quality, None);
+        assert_eq!(c.screenshot.quality_for(Format::Webp), 100);
+        assert_eq!(c.screenshot.quality_for(Format::Jpeg), 90);
+        let c = Config::parse("[screenshot]\nformat = \"webp\"\nquality = 80").unwrap();
+        assert_eq!(c.screenshot.quality_for(Format::Webp), 80);
+        assert_eq!(c.screenshot.quality_for(Format::Jpeg), 80);
+        let quality = |n: u32| {
+            Config::parse(&format!("[screenshot]\nquality = {n}"))
+                .unwrap()
+                .screenshot
+                .quality
+        };
+        assert_eq!(
+            (quality(0), quality(100), quality(500)),
+            (Some(1), Some(100), Some(100))
+        );
     }
 
     #[test]

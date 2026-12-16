@@ -6,8 +6,8 @@ use clap::{CommandFactory, Parser, Subcommand, ValueEnum};
 use clap_complete::Shell;
 
 use crate::config::{
-    Config, DELAY_CHOICES, DELAY_SECONDS, GIF_FPS, GIF_WIDTH, Highlight, JPEG_QUALITY, OCR_DPI,
-    OCR_OEM, OCR_PSM, RECORD_DIM, SCROLL_HEIGHT, SCROLL_INTERVAL, VIDEO_FPS, VIDEO_QUALITY,
+    Config, DELAY_CHOICES, DELAY_SECONDS, GIF_FPS, GIF_WIDTH, Highlight, OCR_DPI, OCR_OEM, OCR_PSM,
+    RECORD_DIM, SCROLL_HEIGHT, SCROLL_INTERVAL, SHOT_QUALITY, VIDEO_FPS, VIDEO_QUALITY,
 };
 use crate::ipc::{self, Invocation};
 use crate::setup::{Choice, Target};
@@ -375,7 +375,10 @@ fn config_section() -> String {
   choices           countdown choices in seconds, up to {dm} values, {dlr} each (default {dc});
                     t in the overlay cycles through them in order, starting at the first
   [screenshot]
-  format            png | jpeg | webp (default {sf}); webp is lossless, and an image too large
+  format            png | jpeg | webp (default {sf}); an image too large for jpeg or webp is
+                    saved as png; the clipboard always gets a png
+  quality           jpeg and webp quality, {sqr}; webp is lossless at 100 and lossy below
+                    (default: {sq} for jpeg, lossless webp)| jpeg | webp (default {sf}); webp is lossless, and an image too large
                     for jpeg or webp is saved as png; the clipboard always gets a png
   quality           jpeg quality, {sqr} (default {sq})
   [video]
@@ -450,8 +453,8 @@ fn config_section() -> String {
         vm = d.video.mic,
         dm = DELAY_CHOICES,
         sf = d.screenshot.format.name(),
-        sqr = range(JPEG_QUALITY),
-        sq = d.screenshot.quality,
+        sqr = range(SHOT_QUALITY),
+        sq = crate::config::Format::Jpeg.default_quality(),
         dlr = range(DELAY_SECONDS),
         dc = toml::Value::try_from(d.delay.choices.clone())
             .map(|v| v.to_string())

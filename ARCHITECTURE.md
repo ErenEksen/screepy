@@ -47,7 +47,7 @@ target/debug/screepy quit
 | `src/theme.rs` | Ecu Slate tokens (light/dark), overrides, CSS provider, portal colour scheme |
 | `src/i18n.rs` | `Strings` tables, English and Turkish, picked from `LC_ALL`/`LC_MESSAGES`/`LANG` |
 | `src/icons.rs` | Embedded SVG icons (`assets/icons`), rendered with resvg, cached textures |
-| `src/files.rs` | Pictures/Videos folders, timestamps, PNG encoding, `file://` URIs |
+| `src/files.rs` | Pictures/Videos folders, timestamps, PNG, JPEG and WebP encoding (lossy WebP through the vendored libwebp of `libwebp-sys`), `file://` URIs |
 | `src/clipboard.rs` | wl-clipboard-rs copy helpers (served by a detached `screepy serve-clipboard` helper so the clipboard outlives the daemon), `copy_path` by extension, `snapshot`/`restore`/`discard` (previous clipboard kept in `$XDG_RUNTIME_DIR/screepy-clip/`) |
 | `src/desk.rs` | Desktop integration: open, show in folder (FileManager1, `xdg-open` fallback), portal FileChooser save dialog |
 | `src/notify.rs` | `notify-send` wrapper; `failure` logs the error and shows it with a pointer to `screepy log` |

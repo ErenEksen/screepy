@@ -1177,11 +1177,11 @@ accent = "#5FB3C8"</pre></div>
       <div class="cfg-head"><h3>Screenshots</h3><code>[screenshot]</code></div>
       <div class="setting" id="cfg-screenshot-format">
         <div class="k"><code>screenshot.format</code><span class="def">default <code>"png"</code></span><span class="vals">"png" · "jpeg" · "webp"</span></div>
-        <div class="d"><p>The file format of saved screenshots, scrolling captures and <code>screepy window</code> files in the screenshots folder. <code>"png"</code> keeps every pixel. <code>"jpeg"</code> makes much smaller files, with some loss around sharp text; set its quality with <a href="#cfg-screenshot-quality"><code>screenshot.quality</code></a>. <code>"webp"</code> is lossless like PNG and usually smaller. The clipboard always gets a PNG, since every app can paste one. JPEG allows at most 65,535 pixels per side and WebP 16,383, so a taller scrolling capture is saved as a PNG, with a note in <code>screepy log</code>.</p></div>
+        <div class="d"><p>The file format of saved screenshots, scrolling captures and <code>screepy window</code> files in the screenshots folder. <code>"png"</code> keeps every pixel. <code>"jpeg"</code> makes much smaller files, with some loss around sharp text; set its quality with <a href="#cfg-screenshot-quality"><code>screenshot.quality</code></a>. <code>"webp"</code> is lossless like PNG and usually smaller; give it a <a href="#cfg-screenshot-quality"><code>screenshot.quality</code></a> below 100 and it becomes lossy and much smaller. The clipboard always gets a PNG, since every app can paste one. JPEG allows at most 65,535 pixels per side and WebP 16,383, so a taller scrolling capture is saved as a PNG, with a note in <code>screepy log</code>.</p></div>
       </div>
       <div class="setting" id="cfg-screenshot-quality">
-        <div class="k"><code>screenshot.quality</code><span class="def">default <code>90</code></span><span class="vals">1–100</span></div>
-        <div class="d"><p>JPEG quality, used only when <code>screenshot.format</code> is <code>"jpeg"</code>. Higher looks better and makes bigger files. Around 90 keeps text crisp; below 75 the edges of letters start to blur.</p></div>
+        <div class="k"><code>screenshot.quality</code><span class="def">not set: <code>90</code> for JPEG, lossless WebP</span><span class="vals">1–100</span></div>
+        <div class="d"><p>The quality of <code>"jpeg"</code> and <code>"webp"</code> files; PNG ignores it. Higher looks better and makes bigger files. Around 90 keeps text crisp; below 75 the edges of letters start to blur.</p><p>For WebP, <code>100</code> is lossless and anything lower is lossy. While this setting is not in your config, JPEG uses 90 and WebP stays lossless, so <code>format = "webp"</code> alone keeps every pixel. Once you set it, the number applies to both formats: <code>quality = 90</code> with WebP gives a lossy file much smaller than the lossless one.</p></div>
       </div>
     </div>
 
@@ -1403,7 +1403,8 @@ Edit again, save anyway or discard? [E/s/d]</pre></div>
 # File format of saved screenshots; the clipboard always gets a PNG. One of "png", "jpeg" or "webp".
 # format = "png"
 
-# JPEG quality; higher looks better and makes bigger files. 1 to 100.
+# Quality of JPEG and WebP files; below 100 WebP is lossy. Unset: JPEG 90, WebP lossless. 1 to 100.
+# Not set by default; example:
 # quality = 90
 
 [video]

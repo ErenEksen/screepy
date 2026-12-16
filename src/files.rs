@@ -242,9 +242,44 @@ pub fn encode(rgb: &RgbImage, format: Format, quality: u32) -> Result<Vec<u8>> {
             let q = u8::try_from(quality.clamp(1, 100)).unwrap_or(90);
             JpegEncoder::new_with_quality(&mut out, q).write_image(px, w, h, color)?;
         }
-        Format::Webp => WebPEncoder::new_lossless(&mut out).write_image(px, w, h, color)?,
+        Format::Webp if quality >= 100 => {
+            WebPEncoder::new_lossless(&mut out).write_image(px, w, h, color)?;
+        }
+        Format::Webp => out = webp_lossy(rgb, quality)?,
     }
     Ok(out)
+}
+
+fn webp_lossy(rgb: &RgbImage, quality: u32) -> Result<Vec<u8>> {
+    let (w, h) = rgb.dimensions();
+    let side = |n: u32| i32::try_from(n).ok().filter(|n| *n > 0);
+    let (Some(width), Some(height)) = (side(w), side(h)) else {
+        bail!("cannot encode a {w}x{h} image as webp");
+    };
+    let Some(stride) = width.checked_mul(3) else {
+        bail!("cannot encode a {w}x{h} image as webp");
+    };
+    let quality = u8::try_from(quality.clamp(1, 100)).unwrap_or(90);
+    let mut data: *mut u8 = std::ptr::null_mut();
+    let len = unsafe {
+        libwebp_sys::WebPEncodeRGB(
+            rgb.as_raw().as_ptr(),
+            width,
+            height,
+            stride,
+            f32::from(quality),
+            &mut data,
+        )
+    };
+    if data.is_null() {
+        bail!("cannot encode a {w}x{h} image as webp");
+    }
+    let bytes = unsafe { std::slice::from_raw_parts(data, len) }.to_vec();
+    unsafe { libwebp_sys::WebPFree(data.cast()) };
+    if bytes.is_empty() {
+        bail!("cannot encode a {w}x{h} image as webp");
+    }
+    Ok(bytes)
 }
 
 pub fn usable_format(format: Format, w: u32, h: u32) -> Format {
@@ -280,7 +315,7 @@ pub fn encode_shot(rgb: &RgbImage, shot: &Screenshot) -> Result<Encoded> {
             shot.format.largest_side()
         );
     }
-    let bytes = encode(rgb, format, shot.quality)?;
+    let bytes = encode(rgb, format, shot.quality_for(format))?;
     Ok(Encoded { format, bytes })
 }
 
@@ -457,7 +492,7 @@ mod tests {
             (Format::Jpeg, image::ImageFormat::Jpeg),
             (Format::Webp, image::ImageFormat::WebP),
         ] {
-            let bytes = encode(&rgb, format, 90).unwrap();
+            let bytes = encode(&rgb, format, format.default_quality()).unwrap();
             assert_eq!(image::guess_format(&bytes).unwrap(), sniffed, "{format:?}");
             let back = image::load_from_memory(&bytes).unwrap().to_rgb8();
             assert_eq!(back.dimensions(), (40, 30), "{format:?}");
@@ -471,6 +506,77 @@ mod tests {
         assert!(!encode(&rgb, Format::Jpeg, 0).unwrap().is_empty());
     }
 
+    fn photo() -> RgbImage {
+        let mut seed = 0x2545_f491_u32;
+        RgbImage::from_fn(192, 128, |x, y| {
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            let grain = (seed >> 28) as f32;
+            let (fx, fy) = (x as f32 / 23.0, y as f32 / 17.0);
+            let wave =
+                |phase: f32| ((fx + phase).sin() * (fy - phase).cos() * 90.0 + 128.0 + grain) as u8;
+            image::Rgb([wave(0.0), wave(1.3), wave(2.6)])
+        })
+    }
+
+    fn webp_chunk(bytes: &[u8]) -> &[u8] {
+        assert_eq!((&bytes[..4], &bytes[8..12]), (&b"RIFF"[..], &b"WEBP"[..]));
+        &bytes[12..16]
+    }
+
+    #[test]
+    fn webp_is_lossless_at_100_and_lossy_below() {
+        let rgb = photo();
+        let lossless = encode(&rgb, Format::Webp, 100).unwrap();
+        assert_eq!(webp_chunk(&lossless), b"VP8L");
+        assert_eq!(image::load_from_memory(&lossless).unwrap().to_rgb8(), rgb);
+        assert_eq!(encode(&rgb, Format::Webp, 250).unwrap(), lossless);
+        let mut sizes = Vec::new();
+        for quality in [0, 1, 50, 90, 99] {
+            let bytes = encode(&rgb, Format::Webp, quality).unwrap();
+            assert_eq!(webp_chunk(&bytes), b"VP8 ", "{quality}");
+            assert_eq!(
+                image::guess_format(&bytes).unwrap(),
+                image::ImageFormat::WebP
+            );
+            let back = image::load_from_memory(&bytes).unwrap().to_rgb8();
+            assert_eq!(back.dimensions(), rgb.dimensions(), "{quality}");
+            assert_ne!(back, rgb, "{quality}");
+            let off = back
+                .as_raw()
+                .iter()
+                .zip(rgb.as_raw())
+                .map(|(a, b)| u64::from(a.abs_diff(*b)))
+                .sum::<u64>()
+                / u64::from(rgb.width() * rgb.height() * 3);
+            assert!(off < 40, "{quality}: {off}");
+            assert!(bytes.len() < lossless.len(), "{quality}");
+            sizes.push(bytes.len());
+        }
+        assert_eq!(sizes[0], sizes[1]);
+        assert!(sizes.is_sorted(), "{sizes:?}");
+        assert!(sizes[3] * 2 < lossless.len(), "{sizes:?}");
+    }
+
+    #[test]
+    fn screenshots_without_a_quality_keep_webp_lossless() {
+        let rgb = photo();
+        let shot = |format, quality| {
+            encode_shot(&rgb, &Screenshot { format, quality })
+                .unwrap()
+                .bytes
+        };
+        assert_eq!(webp_chunk(&shot(Format::Webp, None)), b"VP8L");
+        assert_eq!(webp_chunk(&shot(Format::Webp, Some(100))), b"VP8L");
+        assert_eq!(webp_chunk(&shot(Format::Webp, Some(90))), b"VP8 ");
+        assert_eq!(
+            shot(Format::Jpeg, None),
+            encode(&rgb, Format::Jpeg, 90).unwrap()
+        );
+        assert_ne!(shot(Format::Jpeg, None), shot(Format::Jpeg, Some(100)));
+        assert_eq!(shot(Format::Png, None), shot(Format::Png, Some(1)));
+        assert!(webp_lossy(&RgbImage::new(0, 0), 90).is_err());
+    }
+
     #[test]
     fn oversized_images_fall_back_to_png() {
         assert_eq!(usable_format(Format::Webp, 1920, 16_383), Format::Webp);
@@ -481,7 +587,7 @@ mod tests {
         let tall = RgbImage::new(4, 16_384);
         let shot = Screenshot {
             format: Format::Webp,
-            quality: 90,
+            quality: Some(90),
         };
         let encoded = encode_shot(&tall, &shot).unwrap();
         assert_eq!(encoded.format, Format::Png);

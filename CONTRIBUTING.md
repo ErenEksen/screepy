@@ -28,7 +28,8 @@ old one keeps running until then.
 
 ## Building from source
 
-You need Rust 1.94 or newer and the GTK 4 development files.
+You need Rust 1.94 or newer, a C compiler and the GTK 4 development files. The C compiler builds
+the bundled libwebp, so no system libwebp is needed.
 
 | Distribution | Packages |
 |---|---|
