@@ -61,7 +61,7 @@
 <nav class="side" id="side" aria-label="Navigation">
   <a class="brand-block tip" data-tip="screepy" href="#overview">
     <span class="mark"><img src="../assets/logo/screepy.svg" alt=""></span>
-    <span class="brand-text fades"><b>screepy</b><small>v0.1.15 · for Wayland</small></span>
+    <span class="brand-text fades"><b>screepy</b><small>v0.1.16 · for Wayland</small></span>
   </a>
   <span class="side-pill" aria-hidden="true"></span>
   <div class="group">
@@ -1794,7 +1794,17 @@ screepy log --path       <span class="c"># where the file is</span></pre></div><
       <li>
         <span class="dot ok"></span>
         <div class="card">
-          <div class="title"><h4>v0.1.15</h4><span class="badge ok"><svg><use href="#i-check"/></svg>latest</span><span class="meta">10 Dec 2026</span></div>
+          <div class="title"><h4>v0.1.16</h4><span class="badge ok"><svg><use href="#i-check"/></svg>latest</span><span class="meta">16 Dec 2026</span></div>
+          <div class="body"><ul>
+            <li>WebP screenshots can be lossy and much smaller: set <a href="#cfg-screenshot-quality"><code>screenshot.quality</code></a> below 100. Without it WebP stays lossless and JPEG keeps quality 90, as before.</li>
+            <li>The capture bar and key hints hide while you drag a new area, so they no longer cover where the selection ends. Thanks to <a href="https://github.com/ErenEksen">@ErenEksen</a>.</li>
+          </ul></div>
+        </div>
+      </li>
+      <li>
+        <span class="dot"></span>
+        <div class="card">
+          <div class="title"><h4>v0.1.15</h4><span class="meta">10 Dec 2026</span></div>
           <div class="body"><ul>
             <li>While an area or a window is recorded, the rest of the monitor dims so you can see what is captured, or a thin line goes around it: <a href="#cfg-video-highlight"><code>video.highlight</code></a> picks <code>"dim"</code>, <code>"border"</code> or <code>"off"</code>, and <a href="#cfg-video-dim"><code>video.dim</code></a> how dark it gets. Thanks to <a href="https://github.com/Comahar">@Comahar</a> for the idea.</li>
             <li><a href="#record-audio">Record your microphone</a>, alone or with the computer's sound: <kbd>M</kbd> in the overlay, or <a href="#cfg-video-mic"><code>video.mic</code></a>. The microphone button on the recording indicator turns it on and off while you record.</li>
