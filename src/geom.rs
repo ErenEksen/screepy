@@ -72,9 +72,6 @@ impl Rect {
         Rect::new(self.x + dx, self.y + dy, self.w, self.h)
     }
 
-    pub fn scale(&self, k: f64) -> Rect {
-        Rect::new(self.x * k, self.y * k, self.w * k, self.h * k)
-    }
 }
 
 pub fn crop(sel: &Rect, view_w: f64, view_h: f64, frame_w: u32, frame_h: u32) -> Option<PixelRect> {

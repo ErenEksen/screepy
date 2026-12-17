@@ -81,10 +81,6 @@ impl Timer {
         }
     }
 
-    pub fn running(&self) -> bool {
-        self.0.borrow().is_some()
-    }
-
     pub fn start<F: FnOnce() + 'static>(&self, ms: u32, f: F) {
         self.stop();
         let slot = self.0.clone();

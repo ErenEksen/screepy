@@ -612,10 +612,6 @@ impl Overlay {
         old
     }
 
-    pub fn set_chrome_visible(&self, on: bool) {
-        self.0.bar.root.set_visible(on);
-    }
-
     // ---- closing and delivery
 
     pub fn close(&self) {
@@ -781,14 +777,12 @@ impl Overlay {
                 app.recorder.start(&app, req);
             }
             Kind::Scroll => {
-                let Some((output, area, crop, k)) = self.single_output(&r) else {
+                let Some((output, area, _, _)) = self.single_output(&r) else {
                     return;
                 };
                 let req = scroll::ScrollRequest {
                     output,
                     area,
-                    crop,
-                    k,
                 };
                 self.close();
                 app.scroller.start(&app, req);

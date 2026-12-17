@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::shot::{Kind, Mode};
 
-pub use client::{Stale, send, stale, stale_message, warn_if_stale};
+pub use client::{send, warn_if_stale};
 pub use server::{listen, remove_socket};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -178,13 +178,6 @@ pub fn parse_args(args: &[String]) -> Result<Invocation, String> {
     }
 }
 
-pub const USAGE: &str = "usage: screepy daemon
-       screepy open|screen|scroll|record|gif|text|qr|stop|cancel|capture
-       screepy open|scroll|record|gif|text|qr --mode region|window|screen
-       screepy screen --all
-       screepy mode region|window|screen
-       screepy unpin-all|restore-clipboard|reload|quit
-       screepy pin <file>";
 
 #[cfg(test)]
 mod tests {

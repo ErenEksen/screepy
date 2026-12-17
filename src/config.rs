@@ -475,10 +475,6 @@ impl Config {
         toml::from_str::<Self>(text).map(Self::sanitized_noting)
     }
 
-    pub fn sanitized(self) -> Self {
-        self.sanitized_noting().0
-    }
-
     pub fn sanitized_noting(mut self) -> (Self, Vec<String>) {
         let mut notes = Vec::new();
         clamp(&mut self.video.fps, VIDEO_FPS);

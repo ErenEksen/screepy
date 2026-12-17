@@ -13,9 +13,7 @@ use crate::notify;
 use crate::shot::Mode;
 use crate::ui::overlay::{Overlay, OverlayLayer, Phase};
 
-pub use engine::{prepare, upscale_for};
-pub use layer::{Reader, Status};
-pub use model::{Doc, Line, Word};
+pub use layer::Reader;
 
 pub fn settings(app: &App) -> crate::config::Ocr {
     app.config.borrow().ocr.clone()

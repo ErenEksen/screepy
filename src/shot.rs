@@ -36,10 +36,6 @@ impl Kind {
         }
     }
 
-    pub fn records(self) -> bool {
-        matches!(self, Kind::Video | Kind::Gif)
-    }
-
     pub fn scans(self) -> bool {
         matches!(self, Kind::Text | Kind::Qr)
     }

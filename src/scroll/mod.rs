@@ -17,7 +17,7 @@ use image::{RgbImage, RgbaImage};
 use crate::app::{self, App};
 use crate::compositor::OutputInfo;
 use crate::config::Config;
-use crate::geom::{self, PixelRect, Rect};
+use crate::geom::{self, Rect};
 use crate::i18n::Strings;
 use crate::shot::{Area, Kind, ResultKind, ShotResult};
 use crate::ui::draw;
@@ -32,8 +32,6 @@ use stitch::{Step, Stitch};
 pub struct ScrollRequest {
     pub output: OutputInfo,
     pub area: Rect,
-    pub crop: PixelRect,
-    pub k: f64,
 }
 
 // ---- worker

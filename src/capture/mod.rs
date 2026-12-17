@@ -4,7 +4,7 @@ mod span;
 mod wayland;
 
 pub use span::{bounds, compose, scale_of, sharpest};
-pub use wayland::{Support, Toplevel, offered, support};
+pub use wayland::{Toplevel, offered, support};
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Instant;
@@ -18,7 +18,6 @@ use crate::kwin;
 
 #[derive(Clone)]
 pub struct Frame {
-    pub output: String,
     pub image: Arc<RgbaImage>,
 }
 
@@ -140,7 +139,6 @@ pub fn grab_output(output: &str, compositor: &dyn Compositor) -> Result<Frame> {
         compositor.unpark_pointer(p);
     }
     Ok(Frame {
-        output: output.to_owned(),
         image: Arc::new(result?),
     })
 }
@@ -157,7 +155,6 @@ pub fn grab_outputs(
         .iter()
         .map(|o| {
             Ok(Frame {
-                output: o.name.clone(),
                 image: Arc::new(native_or_grim(&o.name)?),
             })
         })
@@ -179,7 +176,6 @@ pub fn desktop(outputs: &[OutputInfo], frames: &[Frame], k: Option<f64>) -> Fram
         .collect();
     let k = k.unwrap_or_else(|| sharpest(&parts));
     Frame {
-        output: String::new(),
         image: Arc::new(compose(&parts, k)),
     }
 }

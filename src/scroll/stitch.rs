@@ -202,10 +202,6 @@ impl Stitch {
         }
     }
 
-    pub fn width(&self) -> u32 {
-        self.w as u32
-    }
-
     pub fn height(&self) -> u32 {
         self.h as u32
     }
