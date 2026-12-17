@@ -103,7 +103,7 @@ pub const SETTINGS: [Setting; 34] = [
         "screenshot.oxipng",
         int(OXIPNG),
         "PNG compression (0 off, 1 fast, 2 stronger but slower).",
-        "cfg-screenshot",
+        "cfg-screenshot-oxipng",
     ),
     setting(
         "video.enable",

@@ -1183,6 +1183,10 @@ accent = "#5FB3C8"</pre></div>
         <div class="k"><code>screenshot.quality</code><span class="def">not set: <code>90</code> for JPEG, lossless WebP</span><span class="vals">1–100</span></div>
         <div class="d"><p>The quality of <code>"jpeg"</code> and <code>"webp"</code> files; PNG ignores it. Higher looks better and makes bigger files. Around 90 keeps text crisp; below 75 the edges of letters start to blur.</p><p>For WebP, <code>100</code> is lossless and anything lower is lossy. While this setting is not in your config, JPEG uses 90 and WebP stays lossless, so <code>format = "webp"</code> alone keeps every pixel. Once you set it, the number applies to both formats: <code>quality = 90</code> with WebP gives a lossy file much smaller than the lossless one.</p></div>
       </div>
+      <div class="setting" id="cfg-screenshot-oxipng">
+        <div class="k"><code>screenshot.oxipng</code><span class="def">default <code>1</code></span><span class="vals">0–2</span></div>
+        <div class="d"><p>How hard saved PNGs are compressed. <code>1</code> runs them through OxiPNG, which makes them smaller with every pixel kept: a busy 4K desktop about a sixth smaller, a window of text or code often several times smaller, for a few dozen milliseconds more per save. <code>2</code> squeezes a little more out and takes a little longer. <code>0</code> keeps the plain, fastest encoder.</p><p>It applies to screenshots, scrolling captures and <code>screepy window</code> files saved as PNG. The clipboard always gets the fast encoder, and JPEG and WebP are not affected. If OxiPNG fails, screepy notes it in <code>screepy log</code> and saves with the fast encoder.</p></div>
+      </div>
     </div>
 
     <div class="cfg-group" id="cfg-video">
@@ -1406,6 +1410,9 @@ Edit again, save anyway or discard? [E/s/d]</pre></div>
 # Quality of JPEG and WebP files; below 100 WebP is lossy. Unset: JPEG 90, WebP lossless. 1 to 100.
 # Not set by default; example:
 # quality = 90
+
+# PNG compression (0 off, 1 fast, 2 stronger but slower). 0 to 2.
+# oxipng = 1
 
 [video]
 # Offer video recording in the capture bar.

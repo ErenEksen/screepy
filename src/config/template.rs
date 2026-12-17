@@ -314,9 +314,6 @@ mod tests {
         let open = rest.find("<pre>").expect("pre") + "<pre>".len();
         let close = rest.find("</pre>").expect("end");
         let shown = format!("{}\n", &rest[open..close]);
-        // The published example predates the oxipng setting.
-        let oxipng =
-            "\n# PNG compression (0 off, 1 fast, 2 stronger but slower). 0 to 2.\n# oxipng = 1\n";
-        assert_eq!(shown, text().replacen(oxipng, "", 1));
+        assert_eq!(shown, template("Screenshots", "Screen Recordings"));
     }
 }

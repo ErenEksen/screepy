@@ -88,6 +88,7 @@ in
           screenshot = {
             format = opt (types.enum [ "png" "jpeg" "webp" ]) "File format of saved screenshots; webp is lossless unless `quality` is below 100, and the clipboard always gets a PNG (default `png`).";
             quality = opt (types.ints.between 1 100) "JPEG and WebP quality; higher looks better and makes bigger files, and WebP is lossless at 100 and lossy below (unset: 90 for JPEG, lossless WebP).";
+            oxipng = opt (types.ints.between 0 2) "PNG compression of saved files: 0 the plain fast encoder, 1 OxiPNG fast, 2 OxiPNG stronger but slower; lossless at every level (default 1).";
           };
 
           video = {
