@@ -378,9 +378,8 @@ fn config_section() -> String {
   format            png | jpeg | webp (default {sf}); an image too large for jpeg or webp is
                     saved as png; the clipboard always gets a png
   quality           jpeg and webp quality, {sqr}; webp is lossless at 100 and lossy below
-                    (default: {sq} for jpeg, lossless webp)| jpeg | webp (default {sf}); webp is lossless, and an image too large
-                    for jpeg or webp is saved as png; the clipboard always gets a png
-  quality           jpeg quality, {sqr} (default {sq})
+                    (default: {sq} for jpeg, lossless webp)
+  oxipng            PNG optimization (default {so}): 0 off, 1 fast, 2 stronger but slower
   [video]
   enable            offer the video kind (default {video})
   fps               recording frame rate, {vfr} (default {vfps})
@@ -453,6 +452,7 @@ fn config_section() -> String {
         vm = d.video.mic,
         dm = DELAY_CHOICES,
         sf = d.screenshot.format.name(),
+        so = d.screenshot.oxipng,
         sqr = range(SHOT_QUALITY),
         sq = crate::config::Format::Jpeg.default_quality(),
         dlr = range(DELAY_SECONDS),
