@@ -229,6 +229,26 @@ pub fn encode_png(img: &RgbaImage) -> Result<Vec<u8>> {
     encode(&opaque(img), Format::Png, 100)
 }
 
+fn optimized_png(rgb: &RgbImage) -> oxipng::PngResult<Vec<u8>> {
+    use oxipng::{BitDepth, ColorType, Deflater, FilterStrategy, Options, RawImage, indexset};
+
+    // Encode once with a single filter to keep large captures fast.
+    let image = RawImage::new(
+        rgb.width(),
+        rgb.height(),
+        ColorType::RGB {
+            transparent_color: None,
+        },
+        BitDepth::Eight,
+        rgb.as_raw().clone(),
+    )?;
+    image.create_optimized_png(&Options {
+        filters: indexset! { FilterStrategy::SUB },
+        deflater: Deflater::Libdeflater { compression: 1 },
+        ..Options::default()
+    })
+}
+
 pub fn encode(rgb: &RgbImage, format: Format, quality: u32) -> Result<Vec<u8>> {
     let (w, h, px) = (rgb.width(), rgb.height(), rgb.as_raw());
     let color = image::ExtendedColorType::Rgb8;
@@ -304,6 +324,20 @@ impl Encoded {
     }
 }
 
+pub(crate) fn encode_for_save(
+    rgb: &RgbImage,
+    format: Format,
+    shot: &Screenshot,
+) -> Result<Vec<u8>> {
+    if format == Format::Png && shot.optimize && !rgb.is_empty() {
+        match optimized_png(rgb) {
+            Ok(bytes) => return Ok(bytes),
+            Err(e) => crate::log_warn!("oxipng failed, using the fast PNG encoder: {e}"),
+        }
+    }
+    encode(rgb, format, shot.quality_for(format))
+}
+
 pub fn encode_shot(rgb: &RgbImage, shot: &Screenshot) -> Result<Encoded> {
     let format = usable_format(shot.format, rgb.width(), rgb.height());
     if format != shot.format {
@@ -315,7 +349,7 @@ pub fn encode_shot(rgb: &RgbImage, shot: &Screenshot) -> Result<Encoded> {
             shot.format.largest_side()
         );
     }
-    let bytes = encode(rgb, format, shot.quality_for(format))?;
+    let bytes = encode_for_save(rgb, format, shot)?;
     Ok(Encoded { format, bytes })
 }
 
@@ -483,6 +517,22 @@ mod tests {
     }
 
     #[test]
+    fn png_optimization_is_lossless_and_can_be_disabled() {
+        let rgb = photo();
+        let save = |text| {
+            let config = Config::parse(text).unwrap();
+            encode_shot(&rgb, &config.screenshot).unwrap().bytes
+        };
+        let plain = save("[screenshot]\noptimize = false");
+        assert_eq!(plain, encode(&rgb, Format::Png, 100).unwrap());
+        let bytes = save("[screenshot]\nformat = \"png\"");
+        assert_eq!(bytes, save("[screenshot]\noptimize = true"));
+        assert!(bytes.len() < plain.len());
+        assert_eq!(image::load_from_memory(&bytes).unwrap().to_rgb8(), rgb);
+        assert!(encode_shot(&RgbImage::new(0, 0), &Screenshot::default()).is_err());
+    }
+
+    #[test]
     fn every_format_encodes_what_its_name_says() {
         let rgb = RgbImage::from_fn(40, 30, |x, y| {
             image::Rgb([(x * 6) as u8, (y * 8) as u8, 90])
@@ -561,9 +611,16 @@ mod tests {
     fn screenshots_without_a_quality_keep_webp_lossless() {
         let rgb = photo();
         let shot = |format, quality| {
-            encode_shot(&rgb, &Screenshot { format, quality })
-                .unwrap()
-                .bytes
+            encode_shot(
+                &rgb,
+                &Screenshot {
+                    format,
+                    quality,
+                    ..Screenshot::default()
+                },
+            )
+            .unwrap()
+            .bytes
         };
         assert_eq!(webp_chunk(&shot(Format::Webp, None)), b"VP8L");
         assert_eq!(webp_chunk(&shot(Format::Webp, Some(100))), b"VP8L");
@@ -588,6 +645,7 @@ mod tests {
         let shot = Screenshot {
             format: Format::Webp,
             quality: Some(90),
+            ..Screenshot::default()
         };
         let encoded = encode_shot(&tall, &shot).unwrap();
         assert_eq!(encoded.format, Format::Png);

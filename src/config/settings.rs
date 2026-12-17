@@ -53,7 +53,7 @@ const fn int(range: (u32, u32)) -> Kind {
     Kind::Int { range }
 }
 
-pub const SETTINGS: [Setting; 33] = [
+pub const SETTINGS: [Setting; 34] = [
     setting(
         "appearance",
         Kind::Enum(&Appearance::NAMES),
@@ -98,6 +98,12 @@ pub const SETTINGS: [Setting; 33] = [
         int(SHOT_QUALITY),
         "Quality of JPEG and WebP files; below 100 WebP is lossy. Unset: JPEG 90, WebP lossless.",
         "cfg-screenshot-quality",
+    ),
+    setting(
+        "screenshot.optimize",
+        Kind::Bool,
+        "Use OxiPNG for smaller lossless PNG files. Set to false for faster saves.",
+        "cfg-screenshot-optimize",
     ),
     setting(
         "video.enable",
@@ -374,6 +380,7 @@ mod tests {
             screenshot: Screenshot {
                 format: Format::Webp,
                 quality: Some(90),
+                optimize: false,
             },
             video: Video {
                 enable: true,

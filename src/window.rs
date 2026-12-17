@@ -148,7 +148,7 @@ fn save_as(rgb: &RgbImage, path: &Path, config: &Config) -> Result<()> {
             format.name()
         );
     }
-    let bytes = files::encode(rgb, format, config.screenshot.quality_for(format))?;
+    let bytes = files::encode_for_save(rgb, format, &config.screenshot)?;
     files::write_atomic(path, &bytes)
 }
 

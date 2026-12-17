@@ -161,12 +161,23 @@ impl Format {
     }
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Screenshot {
     pub format: Format,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub quality: Option<u32>,
+    pub optimize: bool,
+}
+
+impl Default for Screenshot {
+    fn default() -> Self {
+        Self {
+            format: Format::Png,
+            quality: None,
+            optimize: true,
+        }
+    }
 }
 
 impl Screenshot {
