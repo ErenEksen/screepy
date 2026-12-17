@@ -167,7 +167,7 @@ pub struct Screenshot {
     pub format: Format,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub quality: Option<u32>,
-    pub optimize: bool,
+    pub oxipng: u32,
 }
 
 impl Default for Screenshot {
@@ -175,7 +175,7 @@ impl Default for Screenshot {
         Self {
             format: Format::Png,
             quality: None,
-            optimize: true,
+            oxipng: 1,
         }
     }
 }
@@ -339,6 +339,7 @@ pub const OCR_DPI: (u32, u32) = (70, 2400);
 pub const DELAY_SECONDS: (u32, u32) = (0, 60);
 pub const DELAY_CHOICES: usize = 6;
 pub const SHOT_QUALITY: (u32, u32) = (1, 100);
+pub const OXIPNG: (u32, u32) = (0, 2);
 
 fn clamp(v: &mut u32, (lo, hi): (u32, u32)) {
     *v = (*v).clamp(lo, hi);
@@ -489,6 +490,7 @@ impl Config {
         clamp(&mut self.scroll.interval, SCROLL_INTERVAL);
         clamp(&mut self.scroll.max_height, SCROLL_HEIGHT);
         self.delay.choices = delay_choices(&self.delay.choices);
+        clamp(&mut self.screenshot.oxipng, OXIPNG);
         if let Some(quality) = &mut self.screenshot.quality {
             clamp(quality, SHOT_QUALITY);
         }

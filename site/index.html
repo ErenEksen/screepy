@@ -1183,10 +1183,6 @@ accent = "#5FB3C8"</pre></div>
         <div class="k"><code>screenshot.quality</code><span class="def">not set: <code>90</code> for JPEG, lossless WebP</span><span class="vals">1–100</span></div>
         <div class="d"><p>The quality of <code>"jpeg"</code> and <code>"webp"</code> files; PNG ignores it. Higher looks better and makes bigger files. Around 90 keeps text crisp; below 75 the edges of letters start to blur.</p><p>For WebP, <code>100</code> is lossless and anything lower is lossy. While this setting is not in your config, JPEG uses 90 and WebP stays lossless, so <code>format = "webp"</code> alone keeps every pixel. Once you set it, the number applies to both formats: <code>quality = 90</code> with WebP gives a lossy file much smaller than the lossless one.</p></div>
       </div>
-      <div class="setting" id="cfg-screenshot-optimize">
-        <div class="k"><code>screenshot.optimize</code><span class="def">default <code>true</code></span><span class="vals">true · false</span></div>
-        <div class="d"><p>Use OxiPNG to reduce the size of saved PNG files. Set this to <code>false</code> for faster saves with less memory. Both encoders preserve every pixel. Clipboard-only captures always use the fast encoder.</p></div>
-      </div>
     </div>
 
     <div class="cfg-group" id="cfg-video">
@@ -1410,9 +1406,6 @@ Edit again, save anyway or discard? [E/s/d]</pre></div>
 # Quality of JPEG and WebP files; below 100 WebP is lossy. Unset: JPEG 90, WebP lossless. 1 to 100.
 # Not set by default; example:
 # quality = 90
-
-# Use OxiPNG for smaller lossless PNG files. Set to false for faster saves.
-# optimize = true
 
 [video]
 # Offer video recording in the capture bar.

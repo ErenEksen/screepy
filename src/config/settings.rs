@@ -1,7 +1,7 @@
 use super::{
     Appearance, Config, DELAY_CHOICES, DELAY_SECONDS, Engine, Format, GIF_FPS, GIF_WIDTH,
-    Highlight, Invert, OCR_DPI, OCR_OEM, OCR_PSM, RECORD_DIM, SCROLL_HEIGHT, SCROLL_INTERVAL,
-    SHOT_QUALITY, VIDEO_FPS, VIDEO_QUALITY,
+    Highlight, Invert, OCR_DPI, OCR_OEM, OCR_PSM, OXIPNG, RECORD_DIM, SCROLL_HEIGHT,
+    SCROLL_INTERVAL, SHOT_QUALITY, VIDEO_FPS, VIDEO_QUALITY,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -100,10 +100,10 @@ pub const SETTINGS: [Setting; 34] = [
         "cfg-screenshot-quality",
     ),
     setting(
-        "screenshot.optimize",
-        Kind::Bool,
-        "Use OxiPNG for smaller lossless PNG files. Set to false for faster saves.",
-        "cfg-screenshot-optimize",
+        "screenshot.oxipng",
+        int(OXIPNG),
+        "PNG compression (0 off, 1 fast, 2 stronger but slower).",
+        "cfg-screenshot",
     ),
     setting(
         "video.enable",
@@ -334,7 +334,7 @@ mod tests {
         use toml::Value as V;
         match kind {
             Kind::Bool => V::Boolean(false),
-            Kind::Int { range } => V::Integer(i64::from(range.1) - 1),
+            Kind::Int { range } => V::Integer(i64::from(range.1)),
             Kind::Enum(choices) => V::String(choices[choices.len() - 1].into()),
             Kind::Folder => V::String("Sample".into()),
             Kind::Name => V::String("Sample-%H".into()),
@@ -380,7 +380,7 @@ mod tests {
             screenshot: Screenshot {
                 format: Format::Webp,
                 quality: Some(90),
-                optimize: false,
+                oxipng: 2,
             },
             video: Video {
                 enable: true,
@@ -519,7 +519,7 @@ mod tests {
             );
             assert!(default.is_none_or(|d| (i64::from(lo)..=i64::from(hi)).contains(&d)));
         }
-        assert_eq!(seen, 12);
+        assert_eq!(seen, 13);
     }
 
     #[test]

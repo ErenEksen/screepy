@@ -229,10 +229,9 @@ pub fn encode_png(img: &RgbaImage) -> Result<Vec<u8>> {
     encode(&opaque(img), Format::Png, 100)
 }
 
-fn optimized_png(rgb: &RgbImage) -> oxipng::PngResult<Vec<u8>> {
+fn optimized_png(rgb: &RgbImage, level: u32) -> oxipng::PngResult<Vec<u8>> {
     use oxipng::{BitDepth, ColorType, Deflater, FilterStrategy, Options, RawImage, indexset};
 
-    // Encode once with a single filter to keep large captures fast.
     let image = RawImage::new(
         rgb.width(),
         rgb.height(),
@@ -242,11 +241,13 @@ fn optimized_png(rgb: &RgbImage) -> oxipng::PngResult<Vec<u8>> {
         BitDepth::Eight,
         rgb.as_raw().clone(),
     )?;
-    image.create_optimized_png(&Options {
-        filters: indexset! { FilterStrategy::SUB },
-        deflater: Deflater::Libdeflater { compression: 1 },
-        ..Options::default()
-    })
+    let mut options = Options::from_preset(2);
+    if level == 1 {
+        // Avoid multiple filter trials on the default capture path.
+        options.filters = indexset! { FilterStrategy::SUB };
+        options.deflater = Deflater::Libdeflater { compression: 1 };
+    }
+    image.create_optimized_png(&options)
 }
 
 pub fn encode(rgb: &RgbImage, format: Format, quality: u32) -> Result<Vec<u8>> {
@@ -329,8 +330,8 @@ pub(crate) fn encode_for_save(
     format: Format,
     shot: &Screenshot,
 ) -> Result<Vec<u8>> {
-    if format == Format::Png && shot.optimize && !rgb.is_empty() {
-        match optimized_png(rgb) {
+    if format == Format::Png && shot.oxipng != 0 && !rgb.is_empty() {
+        match optimized_png(rgb, shot.oxipng) {
             Ok(bytes) => return Ok(bytes),
             Err(e) => crate::log_warn!("oxipng failed, using the fast PNG encoder: {e}"),
         }
@@ -517,18 +518,21 @@ mod tests {
     }
 
     #[test]
-    fn png_optimization_is_lossless_and_can_be_disabled() {
+    fn png_levels_are_lossless_and_default_to_fast() {
         let rgb = photo();
         let save = |text| {
             let config = Config::parse(text).unwrap();
             encode_shot(&rgb, &config.screenshot).unwrap().bytes
         };
-        let plain = save("[screenshot]\noptimize = false");
+        let plain = save("[screenshot]\noxipng = 0");
         assert_eq!(plain, encode(&rgb, Format::Png, 100).unwrap());
-        let bytes = save("[screenshot]\nformat = \"png\"");
-        assert_eq!(bytes, save("[screenshot]\noptimize = true"));
-        assert!(bytes.len() < plain.len());
-        assert_eq!(image::load_from_memory(&bytes).unwrap().to_rgb8(), rgb);
+        let fast = save("[screenshot]\noxipng = 1");
+        let strong = save("[screenshot]\noxipng = 2");
+        assert_eq!(save(""), fast);
+        assert!(strong.len() < fast.len() && fast.len() < plain.len());
+        for bytes in [plain, fast, strong] {
+            assert_eq!(image::load_from_memory(&bytes).unwrap().to_rgb8(), rgb);
+        }
         assert!(encode_shot(&RgbImage::new(0, 0), &Screenshot::default()).is_err());
     }
 
