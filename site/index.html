@@ -61,7 +61,7 @@
 <nav class="side" id="side" aria-label="Navigation">
   <a class="brand-block tip" data-tip="screepy" href="#overview">
     <span class="mark"><img src="../assets/logo/screepy.svg" alt=""></span>
-    <span class="brand-text fades"><b>screepy</b><small>v0.1.16 · for Wayland</small></span>
+    <span class="brand-text fades"><b>screepy</b><small>v0.1.17 · for Wayland</small></span>
   </a>
   <span class="side-pill" aria-hidden="true"></span>
   <div class="group">
@@ -1801,7 +1801,17 @@ screepy log --path       <span class="c"># where the file is</span></pre></div><
       <li>
         <span class="dot ok"></span>
         <div class="card">
-          <div class="title"><h4>v0.1.16</h4><span class="badge ok"><svg><use href="#i-check"/></svg>latest</span><span class="meta">16 Dec 2026</span></div>
+          <div class="title"><h4>v0.1.17</h4><span class="badge ok"><svg><use href="#i-check"/></svg>latest</span><span class="meta">17 Dec 2026</span></div>
+          <div class="body"><ul>
+            <li>Saved PNGs are smaller with every pixel kept: screepy compresses them with OxiPNG, often several times smaller for text and code. <a href="#cfg-screenshot-oxipng"><code>screenshot.oxipng</code></a> picks <code>0</code> (off), <code>1</code> (fast, the default) or <code>2</code> (stronger). Thanks to <a href="https://github.com/ErenEksen">@ErenEksen</a>.</li>
+            <li><code>screepy help config</code> shows the screenshot settings correctly again.</li>
+          </ul></div>
+        </div>
+      </li>
+      <li>
+        <span class="dot"></span>
+        <div class="card">
+          <div class="title"><h4>v0.1.16</h4><span class="meta">16 Dec 2026</span></div>
           <div class="body"><ul>
             <li>WebP screenshots can be lossy and much smaller: set <a href="#cfg-screenshot-quality"><code>screenshot.quality</code></a> below 100. Without it WebP stays lossless and JPEG keeps quality 90, as before.</li>
             <li>The capture bar and key hints hide while you drag a new area, so they no longer cover where the selection ends. Thanks to <a href="https://github.com/ErenEksen">@ErenEksen</a>.</li>
