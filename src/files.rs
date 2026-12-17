@@ -241,13 +241,14 @@ fn optimized_png(rgb: &RgbImage, level: u32) -> oxipng::PngResult<Vec<u8>> {
         BitDepth::Eight,
         rgb.as_raw().clone(),
     )?;
-    let mut options = Options::from_preset(2);
-    if level == 1 {
-        // Avoid multiple filter trials on the default capture path.
-        options.filters = indexset! { FilterStrategy::SUB };
-        options.deflater = Deflater::Libdeflater { compression: 1 };
-    }
-    image.create_optimized_png(&options)
+    // Keep both levels on one filter so large captures don't wait for filter trials.
+    image.create_optimized_png(&Options {
+        filters: indexset! { FilterStrategy::SUB },
+        deflater: Deflater::Libdeflater {
+            compression: if level == 2 { 2 } else { 1 },
+        },
+        ..Options::default()
+    })
 }
 
 pub fn encode(rgb: &RgbImage, format: Format, quality: u32) -> Result<Vec<u8>> {
